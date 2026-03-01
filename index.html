@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orella — Music, Video & Digital Signage for Venues</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --purple: #7B2FFF;
+      --blue: #2F0FFF;
+      --teal: #00C2CB;
+      --bg: #0D0D0D;
+      --surface: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --text: #F0F0F0;
+      --muted: #888;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 6%; transition: background 0.3s, box-shadow 0.3s;
+    }
+    nav.solid { background: rgba(13,13,13,0.97); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--border); }
+    .nav-logo { font-size: 1.5rem; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+    .nav-logo span { color: var(--purple); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: #fff; }
+    .nav-cta {
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      color: #fff; border: none; padding: 0.65rem 1.4rem;
+      border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: opacity 0.2s, transform 0.2s;
+    }
+    .nav-cta:hover { opacity: 0.85; transform: translateY(-1px); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { width: 24px; height: 2px; background: #fff; border-radius: 2px; }
+    .mobile-menu {
+      display: none; position: fixed; top: 65px; left: 0; right: 0;
+      background: rgba(13,13,13,0.98); backdrop-filter: blur(14px);
+      padding: 1.5rem 6%; flex-direction: column; gap: 1.2rem; z-index: 99;
+      border-bottom: 1px solid var(--border);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { color: var(--text); text-decoration: none; font-size: 1rem; font-weight: 500; }
+
+    /* BUTTONS */
+    .btn-primary {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      color: #fff; padding: 0.9rem 2.2rem; border-radius: 10px;
+      font-size: 1rem; font-weight: 600; text-decoration: none; border: none;
+      cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 28px rgba(123,47,255,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 44px rgba(123,47,255,0.55); }
+    .btn-ghost {
+      display: inline-block; color: var(--muted);
+      padding: 0.9rem 2.2rem; border-radius: 10px; font-size: 1rem; font-weight: 500;
+      text-decoration: none; border: 1px solid var(--border); background: transparent;
+      cursor: pointer; transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-ghost:hover { color: #fff; border-color: rgba(255,255,255,0.25); }
+
+    /* SECTION HELPERS */
+    .section-kicker { font-size: 0.73rem; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--purple); margin-bottom: 0.75rem; }
+    .section-kicker.teal { color: var(--teal); }
+    h2.big { font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 800; letter-spacing: -1.2px; line-height: 1.12; margin-bottom: 1rem; }
+    .lead { font-size: 1.1rem; color: var(--muted); line-height: 1.8; max-width: 560px; }
+    .centered { text-align: center; }
+    .centered .lead { margin: 0 auto; }
+    .fade-in { opacity: 0; transform: translateY(22px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .fade-in.visible { opacity: 1; transform: none; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 9rem 6% 6rem; position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse at 15% 60%, rgba(123,47,255,0.3) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 25%, rgba(47,15,255,0.22) 0%, transparent 55%),
+        radial-gradient(ellipse at 55% 90%, rgba(0,194,203,0.1) 0%, transparent 50%),
+        var(--bg);
+      animation: breathe 9s ease-in-out infinite alternate;
+    }
+    @keyframes breathe { from { opacity: 0.7; } to { opacity: 1; } }
+    .hero-content { position: relative; z-index: 1; max-width: 860px; }
+    .hero-kicker {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(123,47,255,0.1); border: 1px solid rgba(123,47,255,0.3);
+      color: #b98aff; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; padding: 0.4rem 1.1rem; border-radius: 100px;
+      margin-bottom: 1.8rem;
+    }
+    h1 {
+      font-size: clamp(2.8rem, 7vw, 5rem); font-weight: 900;
+      line-height: 1.04; letter-spacing: -2.5px; margin-bottom: 1.5rem;
+      background: linear-gradient(145deg, #fff 0%, #c9aaff 60%, #7B2FFF 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub {
+      font-size: clamp(1.05rem, 2.5vw, 1.25rem); color: #999;
+      line-height: 1.8; max-width: 600px; margin: 0 auto 3rem;
+    }
+    .hero-sub strong { color: #ccc; }
+
+    /* PRODUCT CARDS (hero) */
+    .product-cards {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+      max-width: 780px; width: 100%; margin: 0 auto 3.5rem;
+      position: relative; z-index: 1;
+    }
+    .pcard {
+      border-radius: 20px; padding: 2.2rem 2rem; text-align: left;
+      text-decoration: none; position: relative; overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .pcard:hover { transform: translateY(-5px); }
+    .pcard.music {
+      background: linear-gradient(140deg, rgba(123,47,255,0.22), rgba(47,15,255,0.12));
+      border: 1px solid rgba(123,47,255,0.4);
+    }
+    .pcard.music:hover { box-shadow: 0 16px 64px rgba(123,47,255,0.28); }
+    .pcard.signage {
+      background: linear-gradient(140deg, rgba(0,194,203,0.15), rgba(0,100,110,0.08));
+      border: 1px solid rgba(0,194,203,0.35);
+    }
+    .pcard.signage:hover { box-shadow: 0 16px 64px rgba(0,194,203,0.18); }
+    .pcard-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .pcard h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 0.5rem; color: #fff; }
+    .pcard p { font-size: 0.86rem; color: rgba(255,255,255,0.55); line-height: 1.65; }
+    .pcard-link { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1.2rem; font-size: 0.82rem; font-weight: 700; }
+    .pcard.music .pcard-link { color: #b98aff; }
+    .pcard.signage .pcard-link { color: var(--teal); }
+
+    .hero-ctas { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; z-index: 1; margin-bottom: 2.5rem; }
+    .trust-row { display: flex; gap: 2.5rem; justify-content: center; flex-wrap: wrap; position: relative; z-index: 1; }
+    .trust-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--muted); }
+    .trust-item .dot { color: var(--purple); font-size: 1rem; }
+
+    /* ── LOGO BAR ── */
+    #logos { padding: 2rem 6%; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .logos-label { text-align: center; font-size: 0.72rem; color: #555; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.2rem; }
+    .logos-row { display: flex; justify-content: center; gap: 0.8rem; flex-wrap: wrap; }
+    .logo-pill { background: var(--surface); border: 1px solid var(--border); padding: 0.4rem 1.1rem; border-radius: 100px; font-size: 0.8rem; font-weight: 500; color: #666; }
+
+    /* ── OFFERING SECTIONS ── */
+    .offering { padding: 8rem 6%; display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+    .offering.flip { direction: rtl; }
+    .offering.flip > * { direction: ltr; }
+    .offering-bullets { list-style: none; margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+    .offering-bullets li { display: flex; align-items: flex-start; gap: 0.85rem; font-size: 0.95rem; color: #bbb; line-height: 1.6; }
+    .b-icon { width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+    .b-icon.p { background: rgba(123,47,255,0.15); }
+    .b-icon.t { background: rgba(0,194,203,0.12); }
+    .offering-cta { margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+    .btn-teal {
+      display: inline-block;
+      background: linear-gradient(135deg, #00C2CB, #007a80);
+      color: #fff; padding: 0.9rem 2.2rem; border-radius: 10px;
+      font-size: 1rem; font-weight: 600; text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 28px rgba(0,194,203,0.22);
+    }
+    .btn-teal:hover { transform: translateY(-2px); box-shadow: 0 0 44px rgba(0,194,203,0.38); }
+
+    /* Mockup */
+    .visual { position: relative; }
+    .screen {
+      border-radius: 20px; overflow: hidden; border: 1px solid var(--border);
+      aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .screen.music-screen {
+      background: linear-gradient(140deg, #090014, #1a003d);
+      border-color: rgba(123,47,255,0.3);
+      box-shadow: 0 24px 72px rgba(123,47,255,0.22);
+    }
+    .screen.signage-screen {
+      background: linear-gradient(140deg, #00090b, #001618);
+      border-color: rgba(0,194,203,0.25);
+      box-shadow: 0 24px 72px rgba(0,194,203,0.14);
+    }
+    .screen-inner { text-align: center; padding: 2rem; width: 100%; }
+    .s-icon { font-size: 3.2rem; margin-bottom: 0.7rem; }
+    .s-title { font-size: 1rem; font-weight: 700; }
+    .s-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.3rem; }
+    .eq-bars { display: flex; gap: 4px; justify-content: center; margin-top: 1.2rem; align-items: flex-end; height: 28px; }
+    .eq-bar { width: 6px; border-radius: 3px; background: linear-gradient(180deg, var(--purple), var(--blue)); animation: eq 1.3s ease-in-out infinite alternate; }
+    .eq-bar:nth-child(1){height:55%;animation-delay:0s}
+    .eq-bar:nth-child(2){height:100%;animation-delay:.1s}
+    .eq-bar:nth-child(3){height:72%;animation-delay:.2s}
+    .eq-bar:nth-child(4){height:88%;animation-delay:.06s}
+    .eq-bar:nth-child(5){height:48%;animation-delay:.16s}
+    .eq-bar:nth-child(6){height:93%;animation-delay:.25s}
+    .eq-bar:nth-child(7){height:62%;animation-delay:.09s}
+    @keyframes eq { from{transform:scaleY(.35)} to{transform:scaleY(1)} }
+    .sg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 1.2rem; width: 100%; }
+    .sg-tile { border-radius: 10px; padding: 0.9rem; }
+    .sg-tile.a { background: rgba(0,194,203,0.12); border: 1px solid rgba(0,194,203,0.2); }
+    .sg-tile.b { background: rgba(123,47,255,0.12); border: 1px solid rgba(123,47,255,0.18); }
+    .sg-tile.c { background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
+    .sg-tile.d { background: rgba(0,194,203,0.06); border: 1px solid rgba(0,194,203,0.12); }
+    .sg-kicker { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #555; margin-bottom: 0.3rem; }
+    .sg-val { font-size: 0.8rem; font-weight: 700; line-height: 1.4; }
+    .fbadge {
+      position: absolute; border-radius: 12px; padding: 0.55rem 0.9rem;
+      font-size: 0.72rem; font-weight: 600; backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.1); background: rgba(13,13,13,0.88);
+      white-space: nowrap; display: flex; align-items: center; gap: 0.4rem;
+    }
+    .fbadge.tr { top: -14px; right: -14px; }
+    .fbadge.bl { bottom: -14px; left: -14px; }
+    .fdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .fdot.green { background: #00ff88; box-shadow: 0 0 6px #00ff88; }
+    .fdot.purple { background: var(--purple); box-shadow: 0 0 6px var(--purple); }
+    .fdot.teal { background: var(--teal); box-shadow: 0 0 6px var(--teal); }
+
+    /* ── BEFORE / AFTER ── */
+    #before-after { padding: 8rem 6%; background: linear-gradient(180deg, #0f0a1a 0%, #0D0D0D 100%); }
+    .ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3.5rem; max-width: 960px; margin-left: auto; margin-right: auto; }
+    .ba-col { border-radius: 20px; padding: 2.5rem; }
+    .ba-col.before { background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
+    .ba-col.after { background: rgba(123,47,255,0.08); border: 1px solid rgba(123,47,255,0.3); }
+    .ba-head { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.8rem; }
+    .ba-badge {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      padding: 0.3rem 0.8rem; border-radius: 100px;
+    }
+    .ba-badge.b { background: rgba(255,255,255,0.07); color: #666; }
+    .ba-badge.a { background: rgba(123,47,255,0.2); color: #b98aff; }
+    .ba-items { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+    .ba-items li { display: flex; align-items: flex-start; gap: 0.8rem; font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+    .ba-items.after-items li { color: #ccc; }
+    .ba-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.05rem; }
+
+    /* ── QUOTE / CASE STUDY ── */
+    #quote { padding: 7rem 6%; }
+    .quote-block {
+      max-width: 800px; margin: 0 auto; text-align: center;
+      border-radius: 24px; padding: 4rem 3rem;
+      background: linear-gradient(140deg, rgba(123,47,255,0.1), rgba(47,15,255,0.06));
+      border: 1px solid rgba(123,47,255,0.2);
+    }
+    .quote-mark { font-size: 4rem; line-height: 0.5; color: rgba(123,47,255,0.4); margin-bottom: 1.5rem; display: block; }
+    .quote-text { font-size: clamp(1.1rem, 2.5vw, 1.4rem); line-height: 1.75; color: #ddd; font-style: italic; margin-bottom: 2rem; font-weight: 300; }
+    .quote-text strong { color: #fff; font-weight: 700; font-style: normal; }
+    .quote-author { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+    .q-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--blue)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; }
+    .q-name { font-weight: 700; font-size: 0.95rem; text-align: left; }
+    .q-role { color: var(--muted); font-size: 0.8rem; text-align: left; }
+
+    /* ── TESTIMONIALS ── */
+    #testimonials { padding: 7rem 6%; background: var(--bg); }
+    .t-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 1.5rem; margin-top: 3.5rem; }
+    .t-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 2rem; backdrop-filter: blur(8px); }
+    .stars { color: var(--purple); font-size: 0.9rem; letter-spacing: 2px; margin-bottom: 1rem; }
+    .t-text { font-size: 0.93rem; line-height: 1.78; color: #bbb; margin-bottom: 1.5rem; font-style: italic; }
+    .t-author { display: flex; align-items: center; gap: 0.8rem; }
+    .t-av { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--blue)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.82rem; flex-shrink: 0; }
+    .t-name { font-weight: 700; font-size: 0.88rem; }
+    .t-role { color: var(--muted); font-size: 0.78rem; }
+    .t-outcome { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1.2rem; font-size: 0.78rem; font-weight: 700; color: #00ff88; }
+    .t-outcome::before { content: '↑'; }
+
+    /* ── PRICING ── */
+    #pricing { padding: 8rem 6%; background: linear-gradient(180deg, var(--bg) 0%, #0f0a1a 100%); }
+    .pricing-toggle { display: flex; align-items: center; justify-content: center; gap: 1rem; margin: 2rem 0 3rem; }
+    .tl { font-size: 0.88rem; color: var(--muted); font-weight: 500; }
+    .tl.on { color: #fff; font-weight: 600; }
+    .tsw { width: 46px; height: 25px; background: var(--purple); border-radius: 100px; position: relative; cursor: pointer; }
+    .tsw::after { content:''; position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; background: #fff; border-radius: 50%; transition: left 0.3s; }
+    .tsw.on::after { left: calc(100% - 22px); }
+    .ann-badge { display: none; background: rgba(123,47,255,0.18); border: 1px solid rgba(123,47,255,0.38); color: #b98aff; font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 100px; }
+    .ann-badge.show { display: inline; }
+    .p-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 1.5rem; max-width: 920px; margin: 0 auto; }
+    .p-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 2.2rem; backdrop-filter: blur(10px); transition: transform 0.3s; position: relative; }
+    .p-card:hover { transform: translateY(-4px); }
+    .p-card.hot { border-color: rgba(123,47,255,0.5); background: rgba(123,47,255,0.07); }
+    .pop-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, var(--purple), var(--blue)); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 0.25rem 1rem; border-radius: 100px; white-space: nowrap; }
+    .p-name { font-size: 0.72rem; font-weight: 700; color: var(--purple); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 0.5rem; }
+    .p-amt { font-size: 3rem; font-weight: 900; letter-spacing: -2px; margin-bottom: 0.2rem; }
+    .p-amt sup { font-size: 1.2rem; font-weight: 600; vertical-align: top; margin-top: 0.5rem; }
+    .p-per { color: var(--muted); font-size: 0.82rem; margin-bottom: 1.5rem; }
+    .p-div { border: none; border-top: 1px solid var(--border); margin: 1.2rem 0; }
+    .p-feats { list-style: none; margin-bottom: 2rem; }
+    .p-feats li { font-size: 0.86rem; color: var(--muted); padding: 0.38rem 0; display: flex; align-items: center; gap: 0.6rem; }
+    .p-feats li::before { content:'✓'; color: var(--purple); font-weight: 700; flex-shrink: 0; }
+    .p-btn { display: block; text-align: center; padding: 0.8rem; border-radius: 10px; font-weight: 600; font-size: 0.88rem; text-decoration: none; cursor: pointer; border: none; width: 100%; transition: opacity 0.2s, transform 0.2s; }
+    .p-btn.solid { background: linear-gradient(135deg, var(--purple), var(--blue)); color: #fff; }
+    .p-btn.line { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .p-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+    .ent-note { text-align: center; margin-top: 2rem; color: var(--muted); font-size: 0.88rem; }
+    .ent-note a { color: var(--purple); text-decoration: none; font-weight: 600; }
+
+    /* ── DISCOVERY CALL ── */
+    #discovery { padding: 8rem 6%; }
+    .disc-wrap {
+      max-width: 880px; margin: 0 auto; border-radius: 28px; padding: 5rem 4rem;
+      background: linear-gradient(135deg, rgba(123,47,255,0.18) 0%, rgba(47,15,255,0.1) 100%);
+      border: 1px solid rgba(123,47,255,0.28); text-align: center;
+    }
+    .disc-wrap h2 { margin-bottom: 1rem; }
+    .disc-wrap .lead { margin: 0 auto 1.5rem; }
+    .disc-points { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; max-width: 480px; margin: 0 auto 3rem; text-align: left; }
+    .disc-points li { display: flex; align-items: center; gap: 0.8rem; font-size: 0.93rem; color: #bbb; }
+    .disc-points li::before { content: '→'; color: var(--purple); font-weight: 700; }
+    .disc-ctas { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    /* ── FAQ ── */
+    #faq { padding: 7rem 6%; background: linear-gradient(180deg, var(--bg) 0%, #0f0a1a 100%); }
+    .faq-wrap { max-width: 720px; margin: 3rem auto 0; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-q { width: 100%; background: none; border: none; color: var(--text); font-family: 'Inter', sans-serif; font-size: 0.97rem; font-weight: 600; text-align: left; padding: 1.3rem 0; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .faq-q:hover { color: #b98aff; }
+    .faq-ic { font-size: 1.1rem; color: var(--purple); flex-shrink: 0; transition: transform 0.3s; }
+    .faq-item.open .faq-ic { transform: rotate(45deg); }
+    .faq-ans { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s; color: var(--muted); font-size: 0.9rem; line-height: 1.78; }
+    .faq-item.open .faq-ans { max-height: 200px; padding-bottom: 1.3rem; }
+
+    /* ── FOOTER ── */
+    footer { padding: 3rem 6%; border-top: 1px solid var(--border); }
+    .ft { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 2rem; margin-bottom: 2.5rem; }
+    .ft-logo { font-size: 1.4rem; font-weight: 900; color: #fff; margin-bottom: 0.3rem; }
+    .ft-logo span { color: var(--purple); }
+    .ft-tag { color: var(--muted); font-size: 0.82rem; }
+    .ft-links { display: flex; gap: 2rem; flex-wrap: wrap; }
+    .ft-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+    .ft-links a:hover { color: #fff; }
+    .ft-social { display: flex; gap: 0.8rem; }
+    .sc { width: 36px; height: 36px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1rem; transition: border-color 0.2s; }
+    .sc:hover { border-color: var(--purple); }
+    .ft-bot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .ft-bot p { color: var(--muted); font-size: 0.8rem; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .offering { grid-template-columns: 1fr; gap: 3rem; direction: ltr; }
+      .offering.flip { direction: ltr; }
+      .ba-grid { grid-template-columns: 1fr; }
+      .disc-wrap { padding: 3rem 2rem; }
+    }
+    @media (max-width: 680px) {
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      .product-cards { grid-template-columns: 1fr; }
+      .hero-ctas { flex-direction: column; align-items: center; }
+      .trust-row { gap: 1.2rem; }
+      #discovery { padding: 5rem 6%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">Orella<span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#music">Music & Video</a></li>
+    <li><a href="#signage">Digital Signage</a></li>
+    <li><a href="#video-ads">Video Ads</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#discovery">Contact</a></li>
+  </ul>
+  <a href="#discovery" class="nav-cta">Book a Call</a>
+  <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#music" onclick="closeMobile()">🎬 Music & Video</a>
+  <a href="#signage" onclick="closeMobile()">📺 Digital Signage</a>
+  <a href="#video-ads" onclick="closeMobile()">🎥 Video Ads</a>
+  <a href="#pricing" onclick="closeMobile()">Pricing</a>
+  <a href="#discovery" class="btn-primary" onclick="closeMobile()">Book a Discovery Call</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-kicker fade-in">🎯 The Complete Venue Media Platform — SE Asia</div>
+    <h1 class="fade-in">Music. Signage.<br>Video Ads.<br>All in one place.</h1>
+    <p class="hero-sub fade-in">
+      <strong>Orella</strong> is the complete venue media platform — brand-aligned music &amp; videos, digital signage, and professional video ads for your screens and social.
+    </p>
+  </div>
+
+  <div class="product-cards" style="grid-template-columns:repeat(3,1fr);max-width:1060px">
+    <a href="#music" class="pcard music fade-in">
+      <div class="pcard-icon">🎬</div>
+      <h3>In-Store Music & Videos</h3>
+      <p>Licensed music video channels and curated audio playlists that shape mood, increase dwell time and reflect your brand.</p>
+      <div class="pcard-link">Learn more →</div>
+    </a>
+    <a href="#signage" class="pcard signage fade-in">
+      <div class="pcard-icon">📺</div>
+      <h3>Digital Signage</h3>
+      <p>Turn your screens into a revenue channel. Promos, menus and branded content — synced with your music, managed from one place.</p>
+      <div class="pcard-link">Learn more →</div>
+    </a>
+    <a href="#video-ads" class="pcard fade-in" style="background:linear-gradient(140deg,rgba(245,166,35,0.18),rgba(180,100,0,0.1));border:1px solid rgba(245,166,35,0.38)">
+      <div class="pcard-icon">🎥</div>
+      <h3>Video Ads</h3>
+      <p>Professional video ads for your in-store screens AND TikTok & Instagram — produced, edited and deployed by us.</p>
+      <div class="pcard-link" style="color:#F5A623">Learn more →</div>
+    </a>
+  </div>
+
+  <div class="hero-ctas fade-in">
+    <a href="#discovery" class="btn-primary">Book a Discovery Call</a>
+    <a href="#pricing" class="btn-ghost">View Pricing</a>
+  </div>
+  <div class="trust-row fade-in">
+    <div class="trust-item"><span class="dot">●</span> Fully Licensed</div>
+    <div class="trust-item"><span class="dot">●</span> Plug &amp; Play Hardware</div>
+    <div class="trust-item"><span class="dot">●</span> No Lock-in Contracts</div>
+    <div class="trust-item"><span class="dot">●</span> SE Asia Local Content</div>
+  </div>
+</section>
+
+<!-- LOGOS -->
+<div id="logos">
+  <p class="logos-label">Built for hospitality venues across SE Asia</p>
+  <div class="logos-row">
+    <span class="logo-pill">🍺 Bars &amp; Pubs</span>
+    <span class="logo-pill">🎉 Night Clubs</span>
+    <span class="logo-pill">🍽️ Restaurants</span>
+    <span class="logo-pill">☕ Cafes</span>
+    <span class="logo-pill">🏨 Hotels &amp; Resorts</span>
+    <span class="logo-pill">🛍️ Retail Spaces</span>
+  </div>
+</div>
+
+<!-- PRODUCT 1: MUSIC & VIDEO -->
+<section id="music" class="offering" style="background: linear-gradient(180deg,#0D0D0D 0%,#100818 100%)">
+  <div class="offering-text fade-in">
+    <p class="section-kicker">Product 01 — Music &amp; Video</p>
+    <h2 class="big">Music designed to shape your customer experience.</h2>
+    <p class="lead">Our curators build brand-aligned music video channels and audio playlists that do more than fill the room — they influence mood, extend dwell time and reinforce who you are.</p>
+    <ul class="offering-bullets">
+      <li><div class="b-icon p">🎬</div><span><strong>Music video channels</strong> curated by genre, mood and time of day — from Sunday brunch to Saturday night.</span></li>
+      <li><div class="b-icon p">🔊</div><span><strong>Audio-only mode</strong> for quieter spaces. Curated playlists that match your brand feel without the visual noise.</span></li>
+      <li><div class="b-icon p">🕐</div><span><strong>Smart scheduling</strong> — automatically shift energy from lunch service to late-night atmosphere without touching anything.</span></li>
+      <li><div class="b-icon p">🌏</div><span><strong>Local SE Asia content</strong> — dedicated channels for Malaysian, Singaporean, Indonesian and regional artists.</span></li>
+      <li><div class="b-icon p">✅</div><span><strong>Fully licensed for commercial use.</strong> We handle every music right so you never have to worry.</span></li>
+    </ul>
+    <div class="offering-cta">
+      <a href="#discovery" class="btn-primary">Book a Discovery Call</a>
+      <a href="#pricing" class="btn-ghost">See Pricing</a>
+    </div>
+  </div>
+  <div class="visual fade-in">
+    <div class="screen music-screen">
+      <div class="screen-inner">
+        <div class="s-icon">🎵</div>
+        <p class="s-title">Late Night Vibes</p>
+        <p class="s-sub">Auto-scheduled · Friday 10PM–2AM</p>
+        <div class="eq-bars">
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+        </div>
+      </div>
+    </div>
+    <div class="fbadge tr"><div class="fdot green"></div>Live on 3 screens</div>
+    <div class="fbadge bl"><div class="fdot purple"></div>10,000+ licensed videos</div>
+  </div>
+</section>
+
+<!-- PRODUCT 2: SIGNAGE -->
+<section id="signage" class="offering flip" style="background: linear-gradient(180deg,#100818 0%,#041213 100%)">
+  <div class="offering-text fade-in">
+    <p class="section-kicker teal">Product 02 — Digital Signage</p>
+    <h2 class="big">Effortless digital signage that elevates your brand.</h2>
+    <p class="lead">From daily specials to weekend events — Orella helps you manage impactful visual content across all your screens from one centralised platform, fully synced with your music.</p>
+    <ul class="offering-bullets">
+      <li><div class="b-icon t">🖼️</div><span><strong>Drag-and-drop content editor</strong> — create professional slides and campaigns without any design skills.</span></li>
+      <li><div class="b-icon t">📅</div><span><strong>Scheduled campaigns</strong> — push happy hour promos, event announcements and daily specials automatically.</span></li>
+      <li><div class="b-icon t">📍</div><span><strong>Multi-screen, multi-location</strong> — run different content on different screens across all your venues from one dashboard.</span></li>
+      <li><div class="b-icon t">🔄</div><span><strong>Synced with your music</strong> — signage and sound always in harmony. One platform, zero juggling.</span></li>
+      <li><div class="b-icon t">📱</div><span><strong>Update from anywhere.</strong> Change what's on your screens from your phone in seconds, even mid-service.</span></li>
+    </ul>
+    <div class="offering-cta">
+      <a href="#discovery" class="btn-teal">Book a Discovery Call</a>
+      <a href="#pricing" class="btn-ghost">See Pricing</a>
+    </div>
+  </div>
+  <div class="visual fade-in">
+    <div class="screen signage-screen">
+      <div class="sg-grid">
+        <div class="sg-tile a"><div class="sg-kicker">Happy Hour</div><div class="sg-val">🍺 2-for-1 Drinks<br>5PM – 8PM Daily</div></div>
+        <div class="sg-tile b"><div class="sg-kicker">Tonight</div><div class="sg-val">🎤 Live DJ Set<br>Starts 10PM</div></div>
+        <div class="sg-tile c"><div class="sg-kicker">Weekend Special</div><div class="sg-val">🍔 Burger + Beer<br>RM 35 only</div></div>
+        <div class="sg-tile d"><div class="sg-kicker">Follow Us</div><div class="sg-val">📸 @yourvenue<br>Tag us for a free drink!</div></div>
+      </div>
+    </div>
+    <div class="fbadge tr"><div class="fdot green"></div>Live on 2 screens</div>
+    <div class="fbadge bl"><div class="fdot teal"></div>Updated 2 mins ago</div>
+  </div>
+</section>
+
+<!-- PRODUCT 3: VIDEO ADS -->
+<section id="video-ads" class="offering" style="background: linear-gradient(180deg,#041213 0%,#0a0a00 100%)">
+  <div class="offering-text fade-in">
+    <p class="section-kicker" style="color:#F5A623">Product 03 — Video Ads</p>
+    <h2 class="big">Video ads for your screens<br>and your social — done for you.</h2>
+    <p class="lead">Orella produces short-form branded video ads for your venue and deploys them on two channels simultaneously — your in-store screens and your TikTok &amp; Instagram. One shoot. One edit. Maximum reach.</p>
+    <ul class="offering-bullets">
+      <li><div class="b-icon" style="background:rgba(245,166,35,0.12)">🎥</div><span><strong>Professional video production</strong> at your venue — scripted, shot and edited by our team in 5–7 days.</span></li>
+      <li><div class="b-icon" style="background:rgba(245,166,35,0.12)">📺</div><span><strong>In-store deployment</strong> — your ad plays between music videos on your Orella screens automatically.</span></li>
+      <li><div class="b-icon" style="background:rgba(245,166,35,0.12)">📱</div><span><strong>Social-ready format</strong> — same video reformatted for TikTok &amp; Instagram Reels (9:16, captions, trending hooks).</span></li>
+      <li><div class="b-icon" style="background:rgba(245,166,35,0.12)">📅</div><span><strong>Monthly content packs</strong> — weekly video content, posted and scheduled so you never have to think about it.</span></li>
+      <li><div class="b-icon" style="background:rgba(245,166,35,0.12)">🚀</div><span><strong>Ad management included</strong> — we run and optimise your TikTok and Instagram paid campaigns for you.</span></li>
+    </ul>
+    <div class="offering-cta">
+      <a href="#discovery" class="p-btn solid" style="padding:0.9rem 2.2rem;border-radius:10px;font-size:1rem;background:linear-gradient(135deg,#F5A623,#e07b00);box-shadow:0 0 28px rgba(245,166,35,0.3);text-decoration:none;font-weight:600;color:#fff;display:inline-block;transition:transform 0.2s,box-shadow 0.2s">Book a Discovery Call</a>
+      <a href="#pricing" class="btn-ghost">See Pricing</a>
+    </div>
+  </div>
+  <div class="visual fade-in">
+    <div class="screen" style="background:linear-gradient(140deg,#0a0800,#1a1200);border-color:rgba(245,166,35,0.25);box-shadow:0 24px 72px rgba(245,166,35,0.12);aspect-ratio:16/10">
+      <div style="padding:1.5rem;width:100%">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;height:100%">
+          <div style="border-radius:10px;background:rgba(245,166,35,0.1);border:1px solid rgba(245,166,35,0.2);padding:1rem;display:flex;flex-direction:column;justify-content:space-between">
+            <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#666">In-Store Screen</div>
+            <div style="text-align:center">
+              <div style="font-size:2rem">📺</div>
+              <div style="font-size:0.75rem;font-weight:700;margin-top:0.4rem">Your Ad</div>
+              <div style="font-size:0.65rem;color:#555;margin-top:0.2rem">Playing between music videos</div>
+            </div>
+            <div style="height:3px;border-radius:2px;background:rgba(245,166,35,0.15)"><div style="width:65%;height:100%;border-radius:2px;background:#F5A623"></div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="border-radius:10px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.06);padding:0.8rem;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center">
+              <div style="font-size:1.4rem">📱</div>
+              <div style="font-size:0.7rem;font-weight:700;margin-top:0.3rem">TikTok</div>
+              <div style="font-size:0.6rem;color:#555">9:16 format</div>
+            </div>
+            <div style="border-radius:10px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.06);padding:0.8rem;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center">
+              <div style="font-size:1.4rem">📸</div>
+              <div style="font-size:0.7rem;font-weight:700;margin-top:0.3rem">Instagram</div>
+              <div style="font-size:0.6rem;color:#555">Reels ready</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fbadge tr"><div class="fdot" style="background:#F5A623;box-shadow:0 0 6px #F5A623"></div>One shoot. Two channels.</div>
+    <div class="fbadge bl"><div class="fdot green"></div>Delivered in 5–7 days</div>
+  </div>
+</section>
+
+<!-- BEFORE / AFTER -->
+<section id="before-after">
+  <div class="centered fade-in">
+    <p class="section-kicker">Why Venues Switch to Orella</p>
+    <h2 class="big">Before Orella. After Orella.</h2>
+    <p class="lead">Most venues are running outdated, disconnected systems. Here's what changes.</p>
+  </div>
+  <div class="ba-grid">
+    <div class="ba-col before fade-in">
+      <div class="ba-head"><span class="ba-badge b">Before</span></div>
+      <ul class="ba-items">
+        <li><span class="ba-icon">😩</span>Staff pick their own music from Spotify — creating random, off-brand experiences.</li>
+        <li><span class="ba-icon">📉</span>Generic playlists that weaken atmosphere and fail to reflect the brand.</li>
+        <li><span class="ba-icon">🖥️</span>Music and signage running on separate, disconnected systems.</li>
+        <li><span class="ba-icon">🔧</span>Constant hardware issues and no one to call.</li>
+        <li><span class="ba-icon">📵</span>No way to manage multiple venues from one place.</li>
+        <li><span class="ba-icon">⚖️</span>Using consumer music apps commercially — a legal liability.</li>
+      </ul>
+    </div>
+    <div class="ba-col after fade-in">
+      <div class="ba-head"><span class="ba-badge a">After Orella</span></div>
+      <ul class="ba-items after-items">
+        <li><span class="ba-icon">🎯</span>Brand-aligned music and videos curated to match your identity and customer profile.</li>
+        <li><span class="ba-icon">📈</span>Playlists designed to drive specific outcomes — energy, dwell time, mood.</li>
+        <li><span class="ba-icon">🔗</span>Music and signage unified in one platform — managed from one dashboard.</li>
+        <li><span class="ba-icon">⚡</span>Reliable hardware with monitoring. Support that picks up within minutes.</li>
+        <li><span class="ba-icon">📍</span>Full centralised control across every location, with real-time visibility.</li>
+        <li><span class="ba-icon">✅</span>100% licensed for commercial use — complete peace of mind.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section id="quote">
+  <div class="quote-block fade-in">
+    <span class="quote-mark">"</span>
+    <p class="quote-text">From the first conversation, Orella understood exactly what we were going for. Creating a vibe is something that's <strong>hard to put into words</strong> — but they nailed it. The music, the signage, everything feels like <strong>us</strong>. Our customers notice it. Our staff love it.</p>
+    <div class="quote-author">
+      <div class="q-avatar">RH</div>
+      <div>
+        <p class="q-name">Razif H.</p>
+        <p class="q-role">F&amp;B Director · Kuala Lumpur</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="centered fade-in">
+    <p class="section-kicker">Results From Real Venues</p>
+    <h2 class="big">Hospitality owners love Orella.</h2>
+  </div>
+  <div class="t-grid">
+    <div class="t-card fade-in">
+      <div class="stars">★★★★★</div>
+      <p class="t-text">"The music videos look incredible on our screens and the digital signage has completely replaced our printed promos. Our happy hour sales went up noticeably within the first month."</p>
+      <div class="t-author">
+        <div class="t-av">MT</div>
+        <div><p class="t-name">Marcus T.</p><p class="t-role">Bar Owner, Kuala Lumpur</p></div>
+      </div>
+      <div class="t-outcome">30% increase in happy hour revenue</div>
+    </div>
+    <div class="t-card fade-in">
+      <div class="stars">★★★★★</div>
+      <p class="t-text">"We have three restaurants and managing music used to be a nightmare. Now everything runs from one app. The content always reflects the right mood at the right time — without us touching anything."</p>
+      <div class="t-author">
+        <div class="t-av">SL</div>
+        <div><p class="t-name">Sarah L.</p><p class="t-role">Restaurant Group Owner, Singapore</p></div>
+      </div>
+      <div class="t-outcome">3 locations managed from one dashboard</div>
+    </div>
+    <div class="t-card fade-in">
+      <div class="stars">★★★★★</div>
+      <p class="t-text">"Customers genuinely think we hired a full AV team. The atmosphere has completely transformed. And the fact that it's all legal and licensed — that alone was worth switching."</p>
+      <div class="t-author">
+        <div class="t-av">AR</div>
+        <div><p class="t-name">Amir R.</p><p class="t-role">Club Manager, Jakarta</p></div>
+      </div>
+      <div class="t-outcome">Average dwell time up 22 minutes</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="centered fade-in">
+    <p class="section-kicker">Pricing</p>
+    <h2 class="big">Simple pricing. All three products included.</h2>
+    <p class="lead">Every plan includes Music &amp; Video, Digital Signage, and 1 free video ad per month. No hidden extras. No contracts.</p>
+  </div>
+  <div class="p-grid" style="margin-top:3rem">
+    <div class="p-card fade-in">
+      <p class="p-name">Monthly</p>
+      <div class="p-amt"><sup style="font-size:1rem;font-weight:700;vertical-align:top;margin-top:0.6rem">RM</sup><span>350</span></div>
+      <p class="p-per">per month · cancel anytime</p>
+      <hr class="p-div">
+      <ul class="p-feats">
+        <li>Full music video library</li>
+        <li>Digital signage included</li>
+        <li>Smart scheduling</li>
+        <li>Remote management app</li>
+        <li>Multi-screen support</li>
+        <li style="color:#F5A623;font-weight:600">🎥 1 free video ad/month</li>
+        <li>Email &amp; chat support</li>
+      </ul>
+      <a href="#discovery" class="p-btn line">Get Started</a>
+    </div>
+    <div class="p-card hot fade-in">
+      <div class="pop-badge">⭐ Best Value</div>
+      <p class="p-name">Annual</p>
+      <div class="p-amt"><sup style="font-size:1rem;font-weight:700;vertical-align:top;margin-top:0.6rem">RM</sup><span>3,000</span></div>
+      <p class="p-per">per year · save RM 1,200 vs monthly</p>
+      <hr class="p-div">
+      <ul class="p-feats">
+        <li>Everything in Monthly</li>
+        <li>Priority support</li>
+        <li>Custom brand curation</li>
+        <li>Multi-location dashboard</li>
+        <li>Analytics &amp; performance insights</li>
+        <li style="color:#F5A623;font-weight:600">🎥 1 free video ad/month</li>
+        <li>Dedicated onboarding</li>
+      </ul>
+      <a href="#discovery" class="p-btn solid">Get Started</a>
+    </div>
+    <div class="p-card fade-in">
+      <p class="p-name">Lifetime</p>
+      <div class="p-amt"><sup style="font-size:1rem;font-weight:700;vertical-align:top;margin-top:0.6rem">RM</sup><span>7,000</span></div>
+      <p class="p-per">one-time payment · yours forever</p>
+      <hr class="p-div">
+      <ul class="p-feats">
+        <li>Everything in Annual</li>
+        <li>Lifetime access — no renewals</li>
+        <li>All future updates included</li>
+        <li>Dedicated account manager</li>
+        <li style="color:#F5A623;font-weight:600">🎥 1 free video ad/month</li>
+        <li>First access to new features</li>
+        <li>VIP support — responds in minutes</li>
+      </ul>
+      <a href="#discovery" class="p-btn line">Get Started</a>
+    </div>
+  </div>
+  <p class="ent-note" style="margin-top:2rem">Have multiple locations? <a href="#discovery">Talk to us about a custom plan →</a></p>
+</section>
+
+<!-- DISCOVERY CALL -->
+<section id="discovery">
+  <div class="disc-wrap fade-in">
+    <p class="section-kicker" style="text-align:center">Let's Talk</p>
+    <h2 class="big" style="text-align:center">Book your venue sound<br>discovery call.</h2>
+    <p class="lead" style="text-align:center">A free 30-minute call to understand your venue, your brand and your customers — and show you exactly how Orella can transform the experience.</p>
+    <ul class="disc-points">
+      <li>We learn about your venue, brand and customers</li>
+      <li>We map that to a tailored music and signage direction</li>
+      <li>We share how sound and visuals improve customer outcomes</li>
+      <li>You get a clear plan and a personalised follow-up</li>
+      <li>No pressure. No sales pitch. Just a useful conversation.</li>
+    </ul>
+    <div class="disc-ctas">
+      <a href="mailto:clawmyway@gmail.com?subject=Discovery Call" class="btn-primary">Book a Discovery Call</a>
+      <a href="mailto:clawmyway@gmail.com?subject=Pricing Quote" class="btn-ghost">Just need a quote?</a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="centered fade-in">
+    <p class="section-kicker">Common Questions</p>
+    <h2 class="big">Everything you need to know.</h2>
+  </div>
+  <div class="faq-wrap">
+    <div class="faq-item">
+      <button class="faq-q" onclick="faq(this)">Do I get both Music &amp; Video and Digital Signage in every plan? <span class="faq-ic">+</span></button>
+      <div class="faq-ans">Yes. Both products are included in every Orella plan from Starter upwards. Music videos, audio playlists, smart scheduling, digital signage and remote management — all in one subscription.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="faq(this)">What hardware do I need? <span class="faq-ic">+</span></button>
+      <div class="faq-ans">Any screen with an HDMI port works. Professional installation is available on request.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="faq(this)">Can I use my existing screens and audio equipment? <span class="faq-ic">+</span></button>
+      <div class="faq-ans">Yes. Orella works with any commercial display or TV with HDMI, and is compatible with most existing audio setups. You don't need to buy new equipment to get started.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="faq(this)">What's the support like? <span class="faq-ic">+</span></button>
+      <div class="faq-ans">Every plan includes responsive support that actually picks up. Venue and Pro plans get priority support with faster response times. We monitor your hardware remotely so we often know about issues before you do.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="faq(this)">How do I cancel? <span class="faq-ic">+</span></button>
+      <div class="faq-ans">Cancel anytime from your dashboard. No forms. No phone calls. No lock-in. We believe in earning your business every month — not trapping you in a contract.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft">
+    <div>
+      <div class="ft-logo">Orella<span>.</span></div>
+      <p class="ft-tag">Music, Video &amp; Digital Signage for Venues</p>
+    </div>
+    <div class="ft-links">
+      <a href="#music">Music &amp; Video</a>
+      <a href="#signage">Digital Signage</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="mailto:clawmyway@gmail.com">Contact</a>
+    </div>
+    <div class="ft-social">
+      <a href="#" class="sc" title="Instagram">📸</a>
+      <a href="#" class="sc" title="TikTok">🎵</a>
+      <a href="#" class="sc" title="LinkedIn">💼</a>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <p>© 2025 Orella · orellaplay.com · clawmyway@gmail.com</p>
+    <p>Built for hospitality. Loved by venues across SE Asia.</p>
+  </div>
+</footer>
+
+<script>
+  // Navbar solid on scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('solid', window.scrollY > 60);
+  });
+
+  // Mobile menu
+  document.getElementById('hamburger').addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  });
+  function closeMobile() { document.getElementById('mobileMenu').classList.remove('open'); }
+
+  // Fade-in on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 85);
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+
+  // Pricing toggle
+  let annual = false;
+  function togglePricing() {
+    annual = !annual;
+    document.getElementById('ptoggle').classList.toggle('on', annual);
+    document.getElementById('mlabel').classList.toggle('on', !annual);
+    document.getElementById('alabel').classList.toggle('on', annual);
+    document.getElementById('abadge').classList.toggle('show', annual);
+    document.querySelectorAll('.pn').forEach(el => el.textContent = annual ? el.dataset.a : el.dataset.m);
+    document.querySelectorAll('.an').forEach(el => el.style.display = annual ? 'inline' : 'none');
+  }
+
+  // FAQ
+  function faq(btn) {
+    const item = btn.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  }
+</script>
+</body>
+</html>
